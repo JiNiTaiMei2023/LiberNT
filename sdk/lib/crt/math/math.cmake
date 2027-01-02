@@ -326,7 +326,6 @@ list(APPEND CRT_MATH_SOURCE
     math/adjust.c
     math/bessel01.c
     math/cabs.c
-    math/fdivbug.c
     math/fma.c
     math/fmaf.c
     math/frexp.c
@@ -361,6 +360,12 @@ set_source_files_properties(math/fma.c math/fmaf.c
 list(APPEND CRT_MATH_ASM_SOURCE
     ${LIBCNTPR_MATH_ASM_SOURCE}
 )
+
+if(ARCH STREQUAL "i386")
+    list(APPEND CRT_MATH_ASM_SOURCE
+        math/i386/fdivbug_asm.s
+    )
+endif()
 
 if(ARCH STREQUAL "i386")
     list(REMOVE_ITEM CRT_MATH_SOURCE
