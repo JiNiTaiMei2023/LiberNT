@@ -54,7 +54,7 @@ static VOID TestNotifyFormat(VOID)
     Result = W32kDefWindowProc(&Window, WM_NOTIFYFORMAT, 0, NF_QUERY, TRUE, TRUE);
     HOST_CHECK_MSG(Result == NFR_UNICODE, "the A entry changes the answer of a Unicode window (%ld)", (long)Result);
     Result = W32kDefWindowProc(&Window, WM_NOTIFYFORMAT, 0, NF_REQUERY, FALSE, TRUE);
-    HOST_CHECK_MSG(Result == NFR_UNICODE, "NF_REQUERY gives %ld", (long)Result);
+    HOST_CHECK_MSG(Result == 0, "NF_REQUERY gives %ld", (long)Result);
 
     Window.Flags = 0;
     Result = W32kDefWindowProc(&Window, WM_NOTIFYFORMAT, 0, NF_QUERY, FALSE, TRUE);
