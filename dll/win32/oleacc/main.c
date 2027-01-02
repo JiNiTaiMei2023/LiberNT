@@ -33,6 +33,47 @@
 
 WINE_DEFAULT_DEBUG_CHANNEL(oleacc);
 
+#ifdef __LIBERNT__
+static HRESULT assistive_utility_unavailable(void)
+{
+    union
+    {
+        TOKEN_MANDATORY_LABEL label;
+        BYTE buffer[sizeof(TOKEN_MANDATORY_LABEL) + SECURITY_MAX_SID_SIZE];
+    } integrity;
+    DWORD size, ui_access;
+    HANDLE token;
+    HRESULT hr = E_ACCESSDENIED;
+
+    if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token))
+        return hr;
+    if ((GetTokenInformation(token, TokenUIAccess, &ui_access, sizeof(ui_access), &size) && ui_access)
+            || (GetTokenInformation(token, TokenIntegrityLevel, &integrity, sizeof(integrity), &size) &&
+                    *GetSidSubAuthority(integrity.label.Label.Sid, 0) >= SECURITY_MANDATORY_HIGH_RID))
+        hr = E_NOTIMPL;
+    CloseHandle(token);
+    return hr;
+}
+
+HRESULT WINAPI AccNotifyTouchInteraction(HWND app, HWND target, POINT point)
+{
+    if (!app || !target)
+        return E_INVALIDARG;
+
+    /* TODO: Forward authorized touch interaction notifications. */
+    return assistive_utility_unavailable();
+}
+
+HRESULT WINAPI AccSetRunningUtilityState(HWND app, DWORD mask, DWORD state)
+{
+    if (!app || !mask)
+        return E_INVALIDARG;
+
+    /* TODO: Update assistive utility state for authorized callers. */
+    return assistive_utility_unavailable();
+}
+#endif
+
 static const WCHAR lresult_atom_prefix[] = {'w','i','n','e','_','o','l','e','a','c','c',':'};
 
 #define NAVDIR_INTERNAL_HWND 10
